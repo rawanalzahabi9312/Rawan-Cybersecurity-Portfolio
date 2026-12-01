@@ -1,0 +1,10 @@
+const API="https://rawan-forensics-admin.rawanalzahabi.workers.dev";
+const list=document.getElementById("reportList");
+document.getElementById("year").textContent=new Date().getFullYear();
+document.getElementById("menuToggle").addEventListener("click",()=>document.getElementById("mainNav").classList.toggle("open"));
+document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>document.getElementById("mainNav").classList.remove("open")));
+function safeName(file){return file.name||file.filename||String(file.path||"").split("/").pop()||"Forensics report.pdf"}
+function reportUrl(file){return file.download_url||file.url||("https://raw.githubusercontent.com/rawanalzahabi9312/Rawan-Cybersecurity-Portfolio/main/"+(file.path||("reports/"+safeName(file))))}
+async function loadReports(){try{const response=await fetch(API+"/api/files");if(!response.ok)throw new Error("Unable to load reports");const data=await response.json();const files=Array.isArray(data.files)?data.files:[];if(!files.length){list.innerHTML='<div class="empty-state"><span class="empty-icon">⌁</span><b>No reports uploaded yet</b><p>Activity reports will be published here when they are added by the portfolio administrator.</p></div>';return}list.innerHTML=files.map(file=>{const name=safeName(file);const url=reportUrl(file);return '<article class="report-row"><div class="report-info"><span class="pdf-icon">PDF</span><div><b>'+escapeHtml(name)+'</b><small>Digital Forensics • PDF document</small></div></div><div class="report-actions"><a class="small-action" href="'+url+'" target="_blank" rel="noopener">View PDF ↗</a><a class="small-action" href="'+url+'" download>Download ↓</a></div></article>'}).join("")}catch(error){list.innerHTML='<div class="empty-state"><b>Reports are temporarily unavailable</b><p>Please try again later.</p></div>'}}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+loadReports();
